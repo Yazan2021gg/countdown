@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كم باقي؟</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: white;
+      background:
+        radial-gradient(circle at top left, rgba(91, 33, 182, 0.55), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.45), transparent 35%),
+        linear-gradient(135deg, #030712, #111827 50%, #020617);
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.8'/%3E%3C/svg%3E");
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(30px);
+      opacity: 0.55;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .orb.one {
+      width: 260px;
+      height: 260px;
+      background: #7c3aed;
+      top: 8%;
+      right: 8%;
+    }
+
+    .orb.two {
+      width: 320px;
+      height: 320px;
+      background: #06b6d4;
+      left: 5%;
+      bottom: 10%;
+      animation-delay: -3s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-26px) scale(1.08); }
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      width: min(1120px, 92%);
+      margin: auto;
+      padding: 32px 0 60px;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 75px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+      box-shadow: 0 16px 45px rgba(14, 165, 233, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.78);
+      text-decoration: none;
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      transition: 0.25s;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255,255,255,0.09);
+      color: white;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 34px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      color: rgba(255,255,255,0.78);
+      backdrop-filter: blur(16px);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(44px, 7vw, 86px);
+      line-height: 0.95;
+      letter-spacing: -3px;
+      margin-bottom: 22px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #ffffff, #93c5fd, #c084fc);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .lead {
+      max-width: 610px;
+      color: rgba(255,255,255,0.68);
+      font-size: 18px;
+      line-height: 1.9;
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    button, .btn {
+      border: 0;
+      cursor: pointer;
+      color: white;
+      font-weight: 800;
+      padding: 15px 22px;
+      border-radius: 18px;
+      text-decoration: none;
+      transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #7c3aed, #0ea5e9);
+      box-shadow: 0 18px 45px rgba(14, 165, 233, 0.28);
+    }
+
+    .secondary {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.13);
+      backdrop-filter: blur(18px);
+    }
+
+    button:hover, .btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mini-card {
+      padding: 13px 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.74);
+      backdrop-filter: blur(16px);
+      font-size: 14px;
+    }
+
+    .mini-card b {
+      display: block;
+      color: white;
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+
+    .countdown-card {
+      position: relative;
+      padding: 26px;
+      border-radius: 34px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.13), rgba(255,255,255,0.055));
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 30px 100px rgba(0,0,0,0.35);
+      backdrop-filter: blur(24px);
+      overflow: hidden;
+    }
+
+    .countdown-card::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.45), transparent 35%, rgba(14,165,233,0.4));
+      opacity: 0.55;
+      z-index: -1;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .event-title {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .live {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(34,197,94,0.14);
+      color: #86efac;
+      font-size: 13px;
+      border: 1px solid rgba(134,239,172,0.25);
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .time-box {
+      min-height: 135px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-radius: 26px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .time-box .num {
+      font-size: 52px;
+      font-weight: 950;
+      letter-spacing: -2px;
+    }
+
+    .time-box .label {
+      color: rgba(255,255,255,0.58);
+      font-size: 15px;
+      margin-top: 6px;
+    }
+
+    .input-area {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.13);
+      background: rgba(255,255,255,0.08);
+      color: white;
+      padding: 15px 16px;
+      border-radius: 18px;
+      outline: none;
+    }
+
+    input::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+
+    .features {
+      margin-top: 70px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature {
+      padding: 24px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(18px);
+    }
+
+    .feature .icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.1);
+      margin-bottom: 16px;
+      font-size: 22px;
+    }
+
+    .feature h3 {
+      margin-bottom: 9px;
+      font-size: 19px;
+    }
+
+    .feature p {
+      color: rgba(255,255,255,0.62);
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    @media (max-width: 850px) {
+      nav {
+        margin-bottom: 42px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .features {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .timer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .input-area {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+
+  <main class="page">
+    <nav>
+      <div class="logo"><span>⏳</span> كم باقي؟</div>
+      <div class="nav-links">
+        <a href="#">الرئيسية</a>
+        <a href="#exams">الاختبارات</a>
+        <a href="#eid">العيد</a>
+        <a href="#term">نهاية الترم</a>
+        <a href="#">شارك الموقع</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <div class="badge">📅 عدادات مهمة للطلاب والمناسبات</div>
+        <h1>كم باقي على<br><span class="gradient-text">الموعد المهم؟</span></h1>
+        <p class="lead">
+          تابع أهم المواعيد من مكان واحد: الاختبارات، العيد، ونهاية الترم. عدادات مباشرة بتصميم مرتب وواضح على الجوال والكمبيوتر.
+        </p>
+
+        <div class="actions">
+          <button class="primary" onclick="scrollToCard()">جرب الآن</button>
+          <a class="btn secondary" href="#" onclick="shareSite(event)">انسخ رابط المشاركة</a>
+        </div>
+
+        <div class="stats">
+          <div class="mini-card"><b>3</b>مواعيد أساسية</div>
+          <div class="mini-card"><b>24/7</b>عداد مباشر</div>
+          <div class="mini-card"><b>سهل</b>واضح وسريع</div>
+        </div>
+      </div>
+
+      <div class="countdown-card" id="counter">
+        <div class="card-top">
+          <div>
+            <div class="event-title" id="eventTitle">كم باقي على الاختبارات؟</div>
+            <small style="color:rgba(255,255,255,.55)" id="eventSub">عداد مباشر للموعد المحدد</small>
+          </div>
+          <div class="live">● مباشر</div>
+        </div>
+
+        <div class="timer-grid">
+          <div class="time-box"><div class="num" id="days">00</div><div class="label">يوم</div></div>
+          <div class="time-box"><div class="num" id="hours">00</div><div class="label">ساعة</div></div>
+          <div class="time-box"><div class="num" id="minutes">00</div><div class="label">دقيقة</div></div>
+          <div class="time-box"><div class="num" id="seconds">00</div><div class="label">ثانية</div></div>
+        </div>
+
+        <div class="input-area">
+          <button class="primary" id="exams" onclick="chooseEvent('الاختبارات', '2026-06-01T07:00')">الاختبارات</button>
+          <button class="secondary" id="eid" onclick="chooseEvent('العيد', '2026-05-27T00:00')">العيد</button>
+          <button class="secondary" id="term" onclick="chooseEvent('نهاية الترم', '2026-06-25T12:00')">نهاية الترم</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feature">
+        <div class="icon">📚</div>
+        <h3>كم باقي على الاختبارات؟</h3>
+        <p>عداد واضح يساعدك تعرف الوقت المتبقي وتجهز نفسك قبل بداية الاختبارات.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🎉</div>
+        <h3>كم باقي على العيد؟</h3>
+        <p>تابع العد التنازلي للعيد وشارك الحماس مع أصحابك وأهلك.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🏖️</div>
+        <h3>كم باقي على نهاية الترم؟</h3>
+        <p>اعرف كم باقي وتحمّس للإجازة ونهاية ضغط الدراسة.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let targetDate = new Date('2026-06-01T07:00');
+
+    function pad(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = targetDate.getTime() - now;
+
+      if (diff <= 0) {
+        document.getElementById("days").innerText = "00";
+        document.getElementById("hours").innerText = "00";
+        document.getElementById("minutes").innerText = "00";
+        document.getElementById("seconds").innerText = "00";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("days").innerText = pad(days);
+      document.getElementById("hours").innerText = pad(hours);
+      document.getElementById("minutes").innerText = pad(minutes);
+      document.getElementById("seconds").innerText = pad(seconds);
+    }
+
+    function chooseEvent(name, date) {
+      targetDate = new Date(date);
+      document.getElementById("eventTitle").innerText = "كم باقي على " + name + "؟";
+      document.getElementById("eventSub").innerText = "عداد مباشر لـ " + name;
+      updateCountdown();
+    }
+
+    function scrollToCard() {
+      document.getElementById("counter").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function shareSite(event) {
+      event.preventDefault();
+      navigator.clipboard.writeText(window.location.href);
+      alert("تم نسخ الرابط ✅");
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
